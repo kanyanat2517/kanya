@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NCW Lost & Found System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style> body { font-family: 'Kanit', sans-serif; } </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+  <!-- Modal Login -->
+  <div id="loginModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl border border-slate-100">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 bg-blue-900 text-amber-400 rounded-2xl flex items-center justify-center font-bold text-2xl mx-auto shadow-lg mb-3">NCW</div>
+        <h2 class="text-2xl font-bold text-slate-800">เข้าสู่ระบบนักเรียน</h2>
+        <p class="text-xs text-slate-500 mt-1">โรงเรียนหนองฉางวิทยา</p>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ-นามสกุล</label>
+          <input type="text" id="loginName" placeholder="ด.ช. สมชาย ใจดี" class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-600 bg-slate-50">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ระดับชั้น</label>
+            <select id="loginGrade" class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-600 bg-slate-50">
+              <option value="">เลือกชั้น</option>
+              <option value="ม.1">ม.1</option><option value="ม.2">ม.2</option><option value="ม.3">ม.3</option>
+              <option value="ม.4">ม.4</option><option value="ม.5">ม.5</option><option value="ม.6">ม.6</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ห้อง</label>
+            <input type="number" id="loginRoom" min="1" max="15" placeholder="1" class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-600 bg-slate-50">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสประจำตัวนักเรียน</label>
+          <input type="text" id="studentId" placeholder="XXXXX" maxlength="5" class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-600 bg-slate-50">
+        </div>
+        <button onclick="handleLogin()" class="w-full bg-blue-900 text-white font-semibold py-3 rounded-xl text-sm shadow-lg hover:bg-blue-950 transition transform active:scale-95 mt-2">เข้าสู่ระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal ฟอร์มสร้างประกาศใหม่ -->
+  <div id="postModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 id="postModalTitle" class="text-xl font-bold text-slate-800">แจ้งเรื่องใหม่</h3>
+        <button onclick="closePostModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <input type="hidden" id="postType" value="lost">
+      <div class="space-y-3 text-left">
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อผู้แจ้ง</label>
+            <input type="text" id="postReporter" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ชั้น</label>
+            <input type="text" id="postGrade" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ห้อง</label>
+            <input type="text" id="postRoom" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" id="lblDate">วันที่</label>
+          <input type="date" id="postDate" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" id="lblLocation">สถานที่</label>
+          <input type="text" id="postLocation" placeholder="เช่น หน้าอาคาร 2" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" id="lblItem">สิ่งของ</label>
+          <input type="text" id="postItem" placeholder="เช่น กระเป๋า" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ลักษณะสิ่งของ</label>
+          <textarea id="postDetail" rows="2" placeholder="รายละเอียดเพิ่มเติม..." class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ช่องทางการติดต่อ</label>
+          <input type="text" id="postContact" placeholder="เบอร์โทร / Line ID" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50">
+        </div>
+        <button onclick="submitPost()" id="submitBtn" class="w-full bg-blue-900 text-white font-semibold py-3 rounded-xl text-sm shadow-lg hover:bg-blue-950 transition transform active:scale-95 mt-4">
+          บันทึกลง Google Sheets
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <nav class="bg-blue-900 text-white sticky top-0 z-40 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-amber-400 rounded-full flex items-center justify-center font-bold text-blue-900 shadow">NCW</div>
+        <div>
+          <h1 class="font-bold text-base md:text-lg leading-tight">NCW Lost & Found</h1>
+          <p class="text-xs text-blue-200" id="userInfoDisplay">ผู้ใช้งาน: แขกทั่วไป</p>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    <div class="flex gap-3 mb-4">
+      <button onclick="openPostModal('lost')" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-semibold py-3 rounded-2xl text-xs md:text-sm shadow-md transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-plus-circle"></i> แจ้งของหาย
+      </button>
+      <button onclick="openPostModal('found')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-2xl text-xs md:text-sm shadow-md transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-plus-circle"></i> แจ้งพบของ
+      </button>
+    </div>
+
+    <!-- ช่องค้นหาข้อมูล (Search Bar) -->
+    <div class="mb-4 relative">
+      <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </div>
+      <input type="text" id="searchInput" onkeyup="filterItems()" placeholder="พิมพ์ค้นหา เช่น กระเป๋า, หน้าอาคาร 2, สมชาย..." class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-blue-600 shadow-sm transition">
+    </div>
+
+    <div class="grid grid-cols-3 gap-2 bg-slate-200 p-1.5 rounded-2xl mb-6">
+      <button onclick="switchCategory('lost')" id="tab-lost" class="py-2.5 rounded-xl text-xs md:text-sm font-semibold transition bg-white text-blue-900 shadow-sm">รายการของหาย</button>
+      <button onclick="switchCategory('found')" id="tab-found" class="py-2.5 rounded-xl text-xs md:text-sm font-semibold transition text-slate-600 hover:text-slate-900">รายการพบของ</button>
+      <button onclick="switchCategory('returned')" id="tab-returned" class="py-2.5 rounded-xl text-xs md:text-sm font-semibold transition text-slate-600 hover:text-slate-900">ส่งคืนสำเร็จ</button>
+    </div>
+
+    <div id="itemsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <p class="text-center text-slate-500 col-span-3 py-10">กำลังโหลดข้อมูลจาก Google Sheets...</p>
+    </div>
+  </main>
+
+  <script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8PJiImmjddK2cheO-avOhODibCKLAJVLg-Mjv2n0d_SDVNZHkfY5tVKv6blenuHWX/exec";
+
+    let currentUser = { name: '', grade: '', room: '' };
+    let allData = [];
+    let currentTab = 'lost';
+
+    window.onload = function() {
+      fetchData();
+    };
+
+    function handleLogin() {
+      const name = document.getElementById('loginName').value.trim();
+      const grade = document.getElementById('loginGrade').value.trim();
+      const room = document.getElementById('loginRoom').value.trim();
+      const studentId = document.getElementById('studentId').value.trim();
+
+      if (!name || !grade || !room || !studentId) {
+        alert('กรุณากรอกข้อมูลให้ครบทุกช่อง');
+        return;
+      }
+
+      currentUser = { name, grade, room };
+      document.getElementById('userInfoDisplay').innerText = `ผู้ใช้งาน: ${name} (${grade}/${room})`;
+      document.getElementById('loginModal').classList.add('hidden');
+    }
+
+    function fetchData() {
+      fetch(GOOGLE_SCRIPT_URL)
+        .then(res => res.json())
+        .then(data => {
+          allData = data;
+          renderItems(currentTab);
+        })
+        .catch(err => console.error(err));
+    }
+
+    function filterItems() {
+      renderItems(currentTab);
+    }
+
+    function renderItems(cat) {
+      const container = document.getElementById('itemsContainer');
+      const searchText = document.getElementById('searchInput').value.toLowerCase().trim();
+      container.innerHTML = '';
+
+      const filtered = allData.filter(item => {
+        // กรองตามแท็บ
+        const matchesCategory = (cat === 'returned') 
+          ? item.status === 'returned' 
+          : (item.type === cat && item.status !== 'returned');
+
+        // กรองตามคำค้นหา (ค้นหาจาก ชื่อสิ่งของ, รายละเอียด, สถานที่, หรือผู้แจ้ง)
+        const itemText = (item.item || '').toLowerCase();
+        const detailText = (item.detail || '').toLowerCase();
+        const locationText = (item.location || '').toLowerCase();
+        const reporterText = (item.reporter || '').toLowerCase();
+
+        const matchesSearch = searchText === '' || 
+          itemText.includes(searchText) || 
+          detailText.includes(searchText) || 
+          locationText.includes(searchText) || 
+          reporterText.includes(searchText);
+
+        return matchesCategory && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-center text-slate-400 col-span-3 py-10">ไม่พบรายการที่ตรงกับเงื่อนไข</p>`;
+        return;
+      }
+
+      filtered.reverse().forEach(item => {
+        const isLost = item.type === 'lost';
+        const badgeClass = item.status === 'returned' ? 'bg-blue-600' : (isLost ? 'bg-rose-500' : 'bg-emerald-500');
+        const badgeText = item.status === 'returned' ? 'ส่งคืนสำเร็จ' : (isLost ? 'ของหาย' : 'พบของแล้ว');
+        const btnText = isLost ? 'ได้รับของแล้ว' : 'ส่งคืนแล้ว';
+
+        const actionBtn = item.status !== 'returned' ? `
+          <button onclick="markAsReturned(${item.id})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-xs shadow transition mb-3">
+            <i class="fa-solid fa-circle-check"></i> ${btnText}
+          </button>
+        ` : '';
+
+        const cardHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between p-5">
+            <div>
+              <span class="${badgeClass} text-white text-xs font-bold px-3 py-1 rounded-full shadow inline-block mb-3">${badgeText}</span>
+              <h3 class="font-bold text-slate-800 text-lg mb-1">${item.item}</h3>
+              <p class="text-slate-600 text-xs mb-4"><strong>ลักษณะ:</strong> ${item.detail || '-'}</p>
+              <div class="space-y-1.5 text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100 mb-4">
+                <p><strong>ผู้แจ้ง:</strong> ${item.reporter} (${item.grade}/${item.room})</p>
+                <p><strong>วันที่:</strong> ${item.date ? item.date.substring(0,10) : '-'}</p>
+                <p><strong>สถานที่:</strong> ${item.location}</p>
+                <p><strong>ติดต่อ:</strong> ${item.contact}</p>
+              </div>
+            </div>
+            <div>
+              ${actionBtn}
+              <div class="p-2.5 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs text-center font-medium">
+                📌 ติดต่อรับคืน/ส่งมอบได้ที่ <span class="font-bold underline text-amber-900">ห้องกิจการนักเรียน</span>
+              </div>
+            </div>
+          </div>
+        `;
+        container.insertAdjacentHTML('beforeend', cardHTML);
+      });
+    }
+
+    function openPostModal(type) {
+      document.getElementById('postType').value = type;
+      document.getElementById('postReporter').value = currentUser.name || '';
+      document.getElementById('postGrade').value = currentUser.grade || '';
+      document.getElementById('postRoom').value = currentUser.room || '';
+      document.getElementById('postModalTitle').innerText = type === 'lost' ? 'แจ้งของหาย' : 'แจ้งพบของ';
+      document.getElementById('postModal').classList.remove('hidden');
+    }
+
+    function closePostModal() { document.getElementById('postModal').classList.add('hidden'); }
+
+    function submitPost() {
+      const payload = {
+        action: "add",
+        type: document.getElementById('postType').value,
+        reporter: document.getElementById('postReporter').value.trim(),
+        grade: document.getElementById('postGrade').value.trim(),
+        room: document.getElementById('postRoom').value.trim(),
+        date: document.getElementById('postDate').value,
+        location: document.getElementById('postLocation').value.trim(),
+        item: document.getElementById('postItem').value.trim(),
+        detail: document.getElementById('postDetail').value.trim(),
+        contact: document.getElementById('postContact').value.trim()
+      };
+
+      if (!payload.reporter || !payload.date || !payload.item) {
+        alert('กรุณากรอกข้อมูลสำคัญให้ครบถ้วน');
+        return;
+      }
+
+      document.getElementById('submitBtn').innerText = "กำลังบันทึกลง Google Sheets...";
+
+      fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert('บันทึกข้อมูลลง Google Sheets เรียบร้อย!');
+        closePostModal();
+        document.getElementById('submitBtn').innerText = "บันทึกลง Google Sheets";
+        fetchData();
+      });
+    }
+
+    function markAsReturned(id) {
+      fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "updateStatus", id: id })
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert('อัปเดตสถานะใน Google Sheets เรียบร้อยแล้ว!');
+        fetchData();
+      });
+    }
+
+    function switchCategory(cat) {
+      currentTab = cat;
+      ['lost', 'found', 'returned'].forEach(c => {
+        const btn = document.getElementById(`tab-${c}`);
+        btn.className = c === cat 
+          ? "py-2.5 rounded-xl text-xs md:text-sm font-semibold transition bg-white text-blue-900 shadow-sm"
+          : "py-2.5 rounded-xl text-xs md:text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+      });
+      renderItems(cat);
+    }
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NCW Lost & Found System</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style> body { font-family: 'Kanit', sans-serif; } </style>
+</head>
+<body class="bg-slate-100 min-h-screen text-slate-800">
+
+  <!-- Modal Login -->
+  <div id="loginModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-8 shadow-2xl border border-slate-100">
+      <div class="text-center mb-6">
+        <div class="w-16 h-16 bg-blue-900 text-amber-400 rounded-2xl flex items-center justify-center font-bold text-2xl mx-auto shadow-lg mb-3">NCW</div>
+        <h2 class="text-2xl font-bold text-slate-800">เข้าสู่ระบบนักเรียน</h2>
+        <p class="text-xs text-slate-500 mt-1">โรงเรียนหนองฉางวิทยา</p>
+      </div>
+      <div class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อ-นามสกุล</label>
+          <input type="text" id="loginName" placeholder="ด.ช. สมชาย ใจดี" class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-600 bg-slate-50">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ระดับชั้น</label>
+            <select id="loginGrade" class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-600 bg-slate-50">
+              <option value="">เลือกชั้น</option>
+              <option value="ม.1">ม.1</option><option value="ม.2">ม.2</option><option value="ม.3">ม.3</option>
+              <option value="ม.4">ม.4</option><option value="ม.5">ม.5</option><option value="ม.6">ม.6</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ห้อง</label>
+            <input type="number" id="loginRoom" min="1" max="15" placeholder="1" class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-600 bg-slate-50">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">รหัสประจำตัวนักเรียน</label>
+          <input type="text" id="studentId" placeholder="XXXXX" maxlength="5" class="w-full border border-slate-200 rounded-xl p-3 text-sm focus:outline-none focus:border-blue-600 bg-slate-50">
+        </div>
+        <button onclick="handleLogin()" class="w-full bg-blue-900 text-white font-semibold py-3 rounded-xl text-sm shadow-lg hover:bg-blue-950 transition transform active:scale-95 mt-2">เข้าสู่ระบบ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal ฟอร์มสร้างประกาศใหม่ -->
+  <div id="postModal" class="fixed inset-0 bg-slate-900/80 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100 max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center mb-4">
+        <h3 id="postModalTitle" class="text-xl font-bold text-slate-800">แจ้งเรื่องใหม่</h3>
+        <button onclick="closePostModal()" class="text-slate-400 hover:text-slate-600"><i class="fa-solid fa-xmark text-xl"></i></button>
+      </div>
+      <input type="hidden" id="postType" value="lost">
+      <div class="space-y-3 text-left">
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ชื่อผู้แจ้ง</label>
+            <input type="text" id="postReporter" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ชั้น</label>
+            <input type="text" id="postGrade" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">ห้อง</label>
+            <input type="text" id="postRoom" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" id="lblDate">วันที่</label>
+          <input type="date" id="postDate" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" id="lblLocation">สถานที่</label>
+          <input type="text" id="postLocation" placeholder="เช่น หน้าอาคาร 2" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1" id="lblItem">สิ่งของ</label>
+          <input type="text" id="postItem" placeholder="เช่น กระเป๋า" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50">
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ลักษณะสิ่งของ</label>
+          <textarea id="postDetail" rows="2" placeholder="รายละเอียดเพิ่มเติม..." class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">ช่องทางการติดต่อ</label>
+          <input type="text" id="postContact" placeholder="เบอร์โทร / Line ID" class="w-full border border-slate-200 rounded-xl p-2.5 text-xs bg-slate-50">
+        </div>
+        <button onclick="submitPost()" id="submitBtn" class="w-full bg-blue-900 text-white font-semibold py-3 rounded-xl text-sm shadow-lg hover:bg-blue-950 transition transform active:scale-95 mt-4">
+          บันทึกลง Google Sheets
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <nav class="bg-blue-900 text-white sticky top-0 z-40 shadow-lg">
+    <div class="max-w-6xl mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center space-x-3">
+        <div class="w-10 h-10 bg-amber-400 rounded-full flex items-center justify-center font-bold text-blue-900 shadow">NCW</div>
+        <div>
+          <h1 class="font-bold text-base md:text-lg leading-tight">NCW Lost & Found</h1>
+          <p class="text-xs text-blue-200" id="userInfoDisplay">ผู้ใช้งาน: แขกทั่วไป</p>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="max-w-6xl mx-auto px-4 py-6">
+    <div class="flex gap-3 mb-4">
+      <button onclick="openPostModal('lost')" class="flex-1 bg-rose-500 hover:bg-rose-600 text-white font-semibold py-3 rounded-2xl text-xs md:text-sm shadow-md transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-plus-circle"></i> แจ้งของหาย
+      </button>
+      <button onclick="openPostModal('found')" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-3 rounded-2xl text-xs md:text-sm shadow-md transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-plus-circle"></i> แจ้งพบของ
+      </button>
+    </div>
+
+    <!-- ช่องค้นหาข้อมูล (Search Bar) -->
+    <div class="mb-4 relative">
+      <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-400">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </div>
+      <input type="text" id="searchInput" onkeyup="filterItems()" placeholder="พิมพ์ค้นหา เช่น กระเป๋า, หน้าอาคาร 2, สมชาย..." class="w-full pl-10 pr-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm focus:outline-none focus:border-blue-600 shadow-sm transition">
+    </div>
+
+    <div class="grid grid-cols-3 gap-2 bg-slate-200 p-1.5 rounded-2xl mb-6">
+      <button onclick="switchCategory('lost')" id="tab-lost" class="py-2.5 rounded-xl text-xs md:text-sm font-semibold transition bg-white text-blue-900 shadow-sm">รายการของหาย</button>
+      <button onclick="switchCategory('found')" id="tab-found" class="py-2.5 rounded-xl text-xs md:text-sm font-semibold transition text-slate-600 hover:text-slate-900">รายการพบของ</button>
+      <button onclick="switchCategory('returned')" id="tab-returned" class="py-2.5 rounded-xl text-xs md:text-sm font-semibold transition text-slate-600 hover:text-slate-900">ส่งคืนสำเร็จ</button>
+    </div>
+
+    <div id="itemsContainer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <p class="text-center text-slate-500 col-span-3 py-10">กำลังโหลดข้อมูลจาก Google Sheets...</p>
+    </div>
+  </main>
+
+  <script>
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby8PJiImmjddK2cheO-avOhODibCKLAJVLg-Mjv2n0d_SDVNZHkfY5tVKv6blenuHWX/exec";
+
+    let currentUser = { name: '', grade: '', room: '' };
+    let allData = [];
+    let currentTab = 'lost';
+
+    window.onload = function() {
+      fetchData();
+    };
+
+    function handleLogin() {
+      const name = document.getElementById('loginName').value.trim();
+      const grade = document.getElementById('loginGrade').value.trim();
+      const room = document.getElementById('loginRoom').value.trim();
+      const studentId = document.getElementById('studentId').value.trim();
+
+      if (!name || !grade || !room || !studentId) {
+        alert('กรุณากรอกข้อมูลให้ครบทุกช่อง');
+        return;
+      }
+
+      currentUser = { name, grade, room };
+      document.getElementById('userInfoDisplay').innerText = `ผู้ใช้งาน: ${name} (${grade}/${room})`;
+      document.getElementById('loginModal').classList.add('hidden');
+    }
+
+    function fetchData() {
+      fetch(GOOGLE_SCRIPT_URL)
+        .then(res => res.json())
+        .then(data => {
+          allData = data;
+          renderItems(currentTab);
+        })
+        .catch(err => console.error(err));
+    }
+
+    function filterItems() {
+      renderItems(currentTab);
+    }
+
+    function renderItems(cat) {
+      const container = document.getElementById('itemsContainer');
+      const searchText = document.getElementById('searchInput').value.toLowerCase().trim();
+      container.innerHTML = '';
+
+      const filtered = allData.filter(item => {
+        // กรองตามแท็บ
+        const matchesCategory = (cat === 'returned') 
+          ? item.status === 'returned' 
+          : (item.type === cat && item.status !== 'returned');
+
+        // กรองตามคำค้นหา (ค้นหาจาก ชื่อสิ่งของ, รายละเอียด, สถานที่, หรือผู้แจ้ง)
+        const itemText = (item.item || '').toLowerCase();
+        const detailText = (item.detail || '').toLowerCase();
+        const locationText = (item.location || '').toLowerCase();
+        const reporterText = (item.reporter || '').toLowerCase();
+
+        const matchesSearch = searchText === '' || 
+          itemText.includes(searchText) || 
+          detailText.includes(searchText) || 
+          locationText.includes(searchText) || 
+          reporterText.includes(searchText);
+
+        return matchesCategory && matchesSearch;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<p class="text-center text-slate-400 col-span-3 py-10">ไม่พบรายการที่ตรงกับเงื่อนไข</p>`;
+        return;
+      }
+
+      filtered.reverse().forEach(item => {
+        const isLost = item.type === 'lost';
+        const badgeClass = item.status === 'returned' ? 'bg-blue-600' : (isLost ? 'bg-rose-500' : 'bg-emerald-500');
+        const badgeText = item.status === 'returned' ? 'ส่งคืนสำเร็จ' : (isLost ? 'ของหาย' : 'พบของแล้ว');
+        const btnText = isLost ? 'ได้รับของแล้ว' : 'ส่งคืนแล้ว';
+
+        const actionBtn = item.status !== 'returned' ? `
+          <button onclick="markAsReturned(${item.id})" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-xl text-xs shadow transition mb-3">
+            <i class="fa-solid fa-circle-check"></i> ${btnText}
+          </button>
+        ` : '';
+
+        const cardHTML = `
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col justify-between p-5">
+            <div>
+              <span class="${badgeClass} text-white text-xs font-bold px-3 py-1 rounded-full shadow inline-block mb-3">${badgeText}</span>
+              <h3 class="font-bold text-slate-800 text-lg mb-1">${item.item}</h3>
+              <p class="text-slate-600 text-xs mb-4"><strong>ลักษณะ:</strong> ${item.detail || '-'}</p>
+              <div class="space-y-1.5 text-xs text-slate-500 bg-slate-50 p-3 rounded-xl border border-slate-100 mb-4">
+                <p><strong>ผู้แจ้ง:</strong> ${item.reporter} (${item.grade}/${item.room})</p>
+                <p><strong>วันที่:</strong> ${item.date ? item.date.substring(0,10) : '-'}</p>
+                <p><strong>สถานที่:</strong> ${item.location}</p>
+                <p><strong>ติดต่อ:</strong> ${item.contact}</p>
+              </div>
+            </div>
+            <div>
+              ${actionBtn}
+              <div class="p-2.5 bg-amber-50 border border-amber-200 text-amber-800 rounded-xl text-xs text-center font-medium">
+                📌 ติดต่อรับคืน/ส่งมอบได้ที่ <span class="font-bold underline text-amber-900">ห้องกิจการนักเรียน</span>
+              </div>
+            </div>
+          </div>
+        `;
+        container.insertAdjacentHTML('beforeend', cardHTML);
+      });
+    }
+
+    function openPostModal(type) {
+      document.getElementById('postType').value = type;
+      document.getElementById('postReporter').value = currentUser.name || '';
+      document.getElementById('postGrade').value = currentUser.grade || '';
+      document.getElementById('postRoom').value = currentUser.room || '';
+      document.getElementById('postModalTitle').innerText = type === 'lost' ? 'แจ้งของหาย' : 'แจ้งพบของ';
+      document.getElementById('postModal').classList.remove('hidden');
+    }
+
+    function closePostModal() { document.getElementById('postModal').classList.add('hidden'); }
+
+    function submitPost() {
+      const payload = {
+        action: "add",
+        type: document.getElementById('postType').value,
+        reporter: document.getElementById('postReporter').value.trim(),
+        grade: document.getElementById('postGrade').value.trim(),
+        room: document.getElementById('postRoom').value.trim(),
+        date: document.getElementById('postDate').value,
+        location: document.getElementById('postLocation').value.trim(),
+        item: document.getElementById('postItem').value.trim(),
+        detail: document.getElementById('postDetail').value.trim(),
+        contact: document.getElementById('postContact').value.trim()
+      };
+
+      if (!payload.reporter || !payload.date || !payload.item) {
+        alert('กรุณากรอกข้อมูลสำคัญให้ครบถ้วน');
+        return;
+      }
+
+      document.getElementById('submitBtn').innerText = "กำลังบันทึกลง Google Sheets...";
+
+      fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify(payload)
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert('บันทึกข้อมูลลง Google Sheets เรียบร้อย!');
+        closePostModal();
+        document.getElementById('submitBtn').innerText = "บันทึกลง Google Sheets";
+        fetchData();
+      });
+    }
+
+    function markAsReturned(id) {
+      fetch(GOOGLE_SCRIPT_URL, {
+        method: "POST",
+        body: JSON.stringify({ action: "updateStatus", id: id })
+      })
+      .then(res => res.json())
+      .then(data => {
+        alert('อัปเดตสถานะใน Google Sheets เรียบร้อยแล้ว!');
+        fetchData();
+      });
+    }
+
+    function switchCategory(cat) {
+      currentTab = cat;
+      ['lost', 'found', 'returned'].forEach(c => {
+        const btn = document.getElementById(`tab-${c}`);
+        btn.className = c === cat 
+          ? "py-2.5 rounded-xl text-xs md:text-sm font-semibold transition bg-white text-blue-900 shadow-sm"
+          : "py-2.5 rounded-xl text-xs md:text-sm font-semibold transition text-slate-600 hover:text-slate-900";
+      });
+      renderItems(cat);
+    }
+  </script>
+</body>
+</html>
